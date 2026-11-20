@@ -20,7 +20,7 @@
           <input
             name="search_query"
             value="{{ search_query or '' }}"
-            placeholder="Search games"
+            placeholder="Search the store"
             class="w-full bg-[#316282] placeholder-[#8ba6b6] text-white px-3 py-2 rounded-l outline-none"
           />
           <button
@@ -33,71 +33,140 @@
     </header>
 
     <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
-      <!-- On sale -->
+      <!-- Carousel: on-sale games only -->
+      {% if on_sale %}
+      <section>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm uppercase tracking-wider text-white">
+            Discounts &amp; Events
+            <span class="text-[#67c1f5]">({{ on_sale|length }})</span>
+          </h2>
+          <div class="flex gap-1">
+            <button
+              id="prev"
+              class="bg-[#2a475e] hover:bg-[#3d6c8d] w-8 h-8 rounded text-white"
+            >
+              ‹
+            </button>
+            <button
+              id="next"
+              class="bg-[#2a475e] hover:bg-[#3d6c8d] w-8 h-8 rounded text-white"
+            >
+              ›
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="track"
+          class="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {% for g in on_sale %}
+          <a
+            href="{{ g.store_url }}"
+            target="_blank"
+            rel="noopener"
+            class="group w-[300px] shrink-0 snap-start bg-[#16202d] rounded overflow-hidden hover:bg-[#1f3347] transition"
+          >
+            <img
+              src="{{ g.image }}"
+              alt="{{ g.title }}"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='{{ g.thumb }}'"
+              class="w-full h-[140px] object-cover bg-[#2a475e]"
+            />
+            <div class="p-3">
+              <div class="text-white font-medium truncate">{{ g.title }}</div>
+              <div class="text-xs text-[#8ba6b6] h-4">{{ g.rating or '' }}</div>
+              <div class="mt-2 flex items-stretch justify-end gap-px">
+                <span
+                  class="bg-[#4c6b22] text-[#a4d007] text-lg font-bold px-2 flex items-center"
+                >
+                  -{{ g.discount_pct }}%
+                </span>
+                <div class="bg-black/40 px-3 py-1 text-right">
+                  <div class="text-xs text-[#738895] line-through">
+                    ${{ '%.2f'|format(g.normalPrice) }}
+                  </div>
+                  <div class="text-[#a4d007]">
+                    ${{ '%.2f'|format(g.salePrice) }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- List: every matching game -->
       <section>
         <h2 class="text-sm uppercase tracking-wider text-[#67c1f5] mb-3">
-          Special Offers ({{ on_sale|length }})
+          All Games ({{ games|length }})
         </h2>
         <div class="space-y-2">
-          {% for g in on_sale %}
-          <div
+          {% for g in games %}
+          <a
+            href="{{ g.store_url }}"
+            target="_blank"
+            rel="noopener"
             class="flex items-center bg-[#16202d] hover:bg-[#1f3347] transition rounded overflow-hidden"
           >
-            <div
-              class="w-24 h-14 bg-gradient-to-br from-[#2a475e] to-[#16202d] shrink-0"
-            ></div>
-            <div class="flex-1 px-4">
-              <div class="text-white font-medium">{{ g.title }}</div>
-              <div class="text-xs text-[#8ba6b6]">{{ g.store }}</div>
+            <img
+              src="{{ g.thumb }}"
+              alt=""
+              loading="lazy"
+              class="w-[120px] h-[45px] object-cover shrink-0 bg-[#2a475e]"
+            />
+            <div class="flex-1 px-4 min-w-0">
+              <div class="text-white font-medium truncate">{{ g.title }}</div>
+              <div class="text-xs text-[#8ba6b6]">
+                {{ g.rating or 'No user reviews' }}
+              </div>
             </div>
-            <div class="flex items-center gap-2 pr-3">
+
+            {% if g.on_sale %}
+            <span
+              class="text-[10px] font-bold tracking-wider bg-[#4c6b22] text-[#a4d007] px-2 py-0.5 rounded-sm mr-3"
+            >
+              ON SALE
+            </span>
+            <div class="flex items-stretch gap-px mr-3">
               <span
-                class="bg-[#4c6b22] text-[#a4d007] text-lg font-bold px-2 py-1"
+                class="bg-[#4c6b22] text-[#a4d007] font-bold px-2 flex items-center"
+                >-{{ g.discount_pct }}%</span
               >
-                -{{ g.discount_pct|round|int }}%
-              </span>
               <div class="bg-black/40 px-3 py-1 text-right">
                 <div class="text-xs text-[#738895] line-through">
                   ${{ '%.2f'|format(g.normalPrice) }}
                 </div>
-                <div class="text-[#a4d007]">
+                <div class="text-[#a4d007] text-sm">
                   ${{ '%.2f'|format(g.salePrice) }}
                 </div>
               </div>
             </div>
-          </div>
-          {% else %}
-          <p class="text-[#8ba6b6]">No games on sale.</p>
-          {% endfor %}
-        </div>
-      </section>
-
-      <!-- Normal price -->
-      <section>
-        <h2 class="text-sm uppercase tracking-wider text-[#67c1f5] mb-3">
-          Regular Price ({{ normal|length }})
-        </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {% for g in normal %}
-          <div
-            class="flex items-center bg-[#16202d] hover:bg-[#1f3347] transition rounded overflow-hidden"
-          >
-            <div
-              class="w-20 h-12 bg-gradient-to-br from-[#2a475e] to-[#16202d] shrink-0"
-            ></div>
-            <div class="flex-1 px-3">
-              <div class="text-white text-sm font-medium">{{ g.title }}</div>
-              <div class="text-xs text-[#8ba6b6]">{{ g.store }}</div>
-            </div>
-            <div class="bg-black/40 px-3 py-2 mr-2 text-sm">
+            {% else %}
+            <div class="bg-black/40 px-3 py-2 mr-3 text-sm">
               ${{ '%.2f'|format(g.normalPrice) }}
             </div>
-          </div>
+            {% endif %}
+          </a>
           {% else %}
-          <p class="text-[#8ba6b6]">No games found.</p>
+          <p class="text-[#8ba6b6]">No games match your search.</p>
           {% endfor %}
         </div>
       </section>
     </main>
+
+    <script>
+      const track = document.getElementById("track");
+      if (track) {
+        document.getElementById("prev").onclick = () =>
+          track.scrollBy({ left: -620, behavior: "smooth" });
+        document.getElementById("next").onclick = () =>
+          track.scrollBy({ left: 620, behavior: "smooth" });
+      }
+    </script>
   </body>
 </html>

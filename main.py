@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
 
 from data.parta_data import games_data
-from data.partc_data import response
+from data.partc_data import cheapshark_games_data
 
 templates = Jinja2Templates(directory="static")
 
@@ -29,6 +29,13 @@ def list_games(title_search: str | None = None):
     return on_sale, normal_price
 
 
+def list_cheapshark_games(title_search: str | None = None):
+    query = (title_search or "").lower()
+    matches = [game for game in games_data() if query in game["title"].lower()]
+    on_sale = [game for game in matches if game["on_sale"]]
+    return on_sale, matches
+
+
 @app.get("/", response_class=HTMLResponse)
 async def root(request: Request, search_query: str | None = None):
     on_sale, normal_price = list_games(search_query)
@@ -45,8 +52,9 @@ async def root(request: Request, search_query: str | None = None):
 
 @app.get("/partc", response_class=HTMLResponse)
 async def partc(request: Request, search_query: str | None = None):
+    on_sale, games = list_cheapshark_games(search_query)
     return templates.TemplateResponse(
         request,
-        context={"response": response, "search_query": search_query},
+        context={"on_sale": on_sale, "games": games, "search_query": search_query},
         name="partc.html",
     )
