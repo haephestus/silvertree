@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Silvertree Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="{{ url_for('static', path='style.css') }}" rel="stylesheet" />
+  </head>
+  <body class="bg-[#1b2838] text-[#c6d4df] min-h-screen font-sans">
+    <!-- Header -->
+    <header class="bg-[#171a21] shadow-lg">
+      <div
+        class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-6"
+      >
+        <h1 class="text-2xl font-bold tracking-widest text-white">
+          SILVERTREE
+        </h1>
+        <form method="get" class="flex-1 max-w-md flex">
+          <input
+            name="search_query"
+            value="{{ search_query or '' }}"
+            placeholder="Search games"
+            class="w-full bg-[#316282] placeholder-[#8ba6b6] text-white px-3 py-2 rounded-l outline-none"
+          />
+          <button
+            class="bg-[#67c1f5] hover:bg-[#8dd3ff] text-[#1b2838] font-semibold px-4 rounded-r"
+          >
+            Search
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
+      <!-- On sale -->
+      <section>
+        <h2 class="text-sm uppercase tracking-wider text-[#67c1f5] mb-3">
+          Special Offers ({{ on_sale|length }})
+        </h2>
+        <div class="space-y-2">
+          {% for g in on_sale %}
+          <div
+            class="flex items-center bg-[#16202d] hover:bg-[#1f3347] transition rounded overflow-hidden"
+          >
+            <div
+              class="w-24 h-14 bg-gradient-to-br from-[#2a475e] to-[#16202d] shrink-0"
+            ></div>
+            <div class="flex-1 px-4">
+              <div class="text-white font-medium">{{ g.title }}</div>
+              <div class="text-xs text-[#8ba6b6]">{{ g.store }}</div>
+            </div>
+            <div class="flex items-center gap-2 pr-3">
+              <span
+                class="bg-[#4c6b22] text-[#a4d007] text-lg font-bold px-2 py-1"
+              >
+                -{{ g.discount_pct|round|int }}%
+              </span>
+              <div class="bg-black/40 px-3 py-1 text-right">
+                <div class="text-xs text-[#738895] line-through">
+                  ${{ '%.2f'|format(g.normalPrice) }}
+                </div>
+                <div class="text-[#a4d007]">
+                  ${{ '%.2f'|format(g.salePrice) }}
+                </div>
+              </div>
+            </div>
+          </div>
+          {% else %}
+          <p class="text-[#8ba6b6]">No games on sale.</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Normal price -->
+      <section>
+        <h2 class="text-sm uppercase tracking-wider text-[#67c1f5] mb-3">
+          Regular Price ({{ normal|length }})
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {% for g in normal %}
+          <div
+            class="flex items-center bg-[#16202d] hover:bg-[#1f3347] transition rounded overflow-hidden"
+          >
+            <div
+              class="w-20 h-12 bg-gradient-to-br from-[#2a475e] to-[#16202d] shrink-0"
+            ></div>
+            <div class="flex-1 px-3">
+              <div class="text-white text-sm font-medium">{{ g.title }}</div>
+              <div class="text-xs text-[#8ba6b6]">{{ g.store }}</div>
+            </div>
+            <div class="bg-black/40 px-3 py-2 mr-2 text-sm">
+              ${{ '%.2f'|format(g.normalPrice) }}
+            </div>
+          </div>
+          {% else %}
+          <p class="text-[#8ba6b6]">No games found.</p>
+          {% endfor %}
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
